@@ -1,0 +1,8 @@
+// Test 01: Array Slicing and Foreach Loop
+// Expected output: Apple Banana (slice), then Apple Banana Cherry Date (foreach)
+
+array fruits = {"Apple", "Banana", "Cherry", "Date"};
+cout << fruits[0:1];
+for (item in fruits) {
+    cout << item;
+}

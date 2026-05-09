@@ -1,0 +1,5 @@
+// Test 02: String Slicing (inclusive range)
+// Expected output: Hello
+
+string message = "Hello World";
+cout << message[0:4];

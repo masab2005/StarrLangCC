@@ -1,0 +1,13 @@
+// Test 03: Integer Arithmetic
+// Expected output: 13  7  30  3
+
+int a = 10;
+int b = 3;
+int sum = a + b;
+int diff = a - b;
+int product = a * b;
+int quotient = a / b;
+cout << sum;
+cout << diff;
+cout << product;
+cout << quotient;

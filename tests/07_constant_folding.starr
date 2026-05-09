@@ -1,0 +1,8 @@
+// Test 07: Constant Folding Optimization Demo
+// The optimizer folds '2 + 3' and '10 - 4' into constants at compile time.
+// Expected output: 5  6
+
+int a = 2 + 3;
+int b = 10 - 4;
+cout << a;
+cout << b;

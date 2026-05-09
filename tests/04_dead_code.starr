@@ -1,0 +1,8 @@
+// Test 04: Dead Code Elimination
+// The optimizer should remove 'unused' since it is never printed.
+// Expected output: Keep
+
+string a = "Keep";
+string unused = "Remove me";
+string b = a;
+cout << b;

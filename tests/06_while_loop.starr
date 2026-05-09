@@ -1,0 +1,8 @@
+// Test 06: While Loop Counter
+// Expected output: 0  1  2
+
+int counter = 0;
+while (counter < 3) {
+    cout << counter;
+    counter = counter + 1;
+}
