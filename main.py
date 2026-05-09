@@ -33,6 +33,7 @@ class CompilerGUI:
             ("PLUS",       r'\+'),
             ("MINUS",      r'-'),
             ("MUL",        r'\*'),
+            ("COMMENT",    r'//[^\n]*'),
             ("DIV",        r'/'),
             ("LPAREN",     r'\('),
             ("RPAREN",     r'\)'),
@@ -46,7 +47,6 @@ class CompilerGUI:
             ("STRING_LITERAL", r'"[^"\n]*"'),
             ("NUMBER",     r'\b\d+\b'),
             ("IDENTIFIER", r'\b[a-zA-Z_][a-zA-Z_0-9]*\b'),
-            ("COMMENT",    r'//[^\n]*'),
             ("WHITESPACE", r'[ \t\n]+'),
         ]
         
