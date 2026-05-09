@@ -1,33 +1,46 @@
 # StarrLang
 
-A complete compiler implementation for a custom mini programming language focused on string and array manipulation. The language features C++-like syntax with support for slicing operations, foreach loops, and type checking.
+A complete compiler for a retro-style mini programming language. It is designed to be simple, featuring a C++-like syntax, and supports strings, integers, arrays, loops, and type checking.
 
 ## Overview
 
-This project implements a full compiler pipeline from lexical analysis through code generation and interpretation. The language is designed to be simple yet functional, with emphasis on string and array operations commonly used in text processing tasks.
+This project implements a full compiler pipeline, from reading the code to running it. It translates your custom `.starr` source files into working Python code or runs them directly using its own built-in interpreter.
 
 ## Language Features
 
-- String and array data types
-- Array and string slicing with inclusive indexing
-- Foreach loops for iteration
-- Type checking and semantic analysis
-- C++ inspired syntax
+- **Data Types:** Integers (`int`), Strings (`string`), and Arrays (`array`).
+- **Control Flow:** `if`/`else` conditional statements, `while` loops, and `for` (foreach) loops.
+- **Operations:** Basic integer math (`+`, `-`, `*`, `/`) and string/array slicing (e.g., `[0:2]`).
+- **Built-in Functions:** `length()` for strings and `size()` for arrays.
+- **Type Checking:** Ensures variables match their declared types.
+- **Scope Management:** Variables declared inside loops and `if` blocks stay safely in their own scope.
 
 ### Syntax Examples
 
 ```cpp
+// Integer arithmetic and if/else
+int x = 10;
+int y = 3;
+if (x > y) {
+    cout << x + y;
+} else {
+    cout << x - y;
+}
+
 // Array declaration and slicing
 array names = {"Alice", "Bob", "Charlie"};
 cout << names[0:2];
 
-// String operations
-string message = "Hello World";
-cout << message[0:4];
-
 // Foreach loop
 for (item in names) {
     cout << item;
+}
+
+// While loop
+int counter = 0;
+while (counter < 3) {
+    cout << counter;
+    counter = counter + 1;
 }
 ```
 
@@ -35,271 +48,98 @@ for (item in names) {
 
 The compiler consists of seven distinct phases:
 
-### 1. Lexical Analysis
-Tokenizes the source code into a stream of tokens using regular expressions. Recognizes keywords, identifiers, literals, operators, and punctuation.
-
-### 2. Syntax Analysis
-Builds an Abstract Syntax Tree (AST) from the token stream using recursive descent parsing. Validates the grammatical structure of the program.
-
-### 3. Semantic Analysis
-Performs type checking and maintains a symbol table. Ensures variables are declared before use, types match in assignments, and enforces language constraints like slice-only-in-print rules.
-
-### 4. Intermediate Code Generation
-Translates the AST into three-address code format. Loops are converted to labeled instructions with explicit control flow.
-
-### 5. Code Optimization
-Applies several optimization techniques:
-- Dead code elimination
-- Copy propagation
-- Redundant label removal
-- Unreachable code elimination
-
-### 6. Code Generation
-Generates executable Python code from the optimized intermediate representation. The output is syntactically correct Python that can be run independently.
-
-### 7. Interpretation
-Directly executes the intermediate code without generating an external file. Maintains runtime state and produces program output.
+1. **Lexical Analysis:** Reads the source code and turns it into tokens. It tracks the exact line and column numbers for accurate error reporting.
+2. **Syntax Analysis:** Builds an Abstract Syntax Tree (AST) to check if the grammar is correct.
+3. **Semantic Analysis:** Checks types and rules using a symbol table and a scope stack.
+4. **Intermediate Code Generation:** Converts the AST into simple Three-Address Code (IR).
+5. **Code Optimization:** Makes the code run faster. It includes Dead Code Elimination, Constant Folding (e.g., turning `2 + 3` into `5` at compile time), Copy Propagation, and Peephole Optimization.
+6. **Code Generation:** Converts the optimized IR into clean, runnable Python code.
+7. **Interpretation:** Runs the IR directly to show the final output.
 
 ## Project Structure
 
 ```
-mini-language-compiler/
-├── gui.py                      # Graphical user interface
-├── main.py                     # Command-line interface
-├── clear_comments.py           # Utility script
-├── phases/
-│   ├── __init__.py
-│   ├── lexical.py             # Lexical analyzer
-│   ├── syntax.py              # Parser
-│   ├── semantic.py            # Semantic analyzer
-│   ├── intermediate.py        # IR generator
-│   ├── optimizer.py           # Code optimizer
-│   ├── codegen.py             # Python code generator
-│   └── interpreter.py         # IR interpreter
+StarrLang/
+├── compiler.py                 # Command-line interface (CLI)
+├── main.py                     # Graphical user interface (GUI)
+├── phases/                     # Compiler phase logic
+│   ├── lexical.py
+│   ├── syntax.py
+│   ├── semantic.py
+│   ├── intermediate.py
+│   ├── optimizer.py
+│   ├── codegen.py
+│   └── interpreter.py
+├── tests/                      # Automated test suite
+│   ├── run_all.py              # Test runner script
+│   └── *.starr                 # Example StarrLang files
 └── README.md
 ```
 
 ## Installation
 
-### Prerequisites
-
-- Python 3.7 or higher
-- tkinter (usually included with Python)
-
-### Setup
-
-Clone the repository:
+You only need Python 3.7 or higher. No external libraries are required!
 
 ```bash
-git clone https://github.com/yourusername/mini-language-compiler.git
-cd mini-language-compiler
+git clone https://github.com/masab2005/StarrLangCC.git
+cd StarrLangCC
 ```
-
-No additional dependencies are required. The project uses only Python standard library modules.
 
 ## Usage
 
-### Graphical Interface
+### Command Line Interface (CLI)
 
-Run the GUI application:
+The `compiler.py` script is the main way to use StarrLang. It supports `.starr` files and several useful flags:
 
-```bash
-python gui.py
-```
+- **Run a file:**
+  ```bash
+  python compiler.py tests/01_array_slicing.starr
+  ```
+- **Show Debug Info (See the internal output of all 7 phases):**
+  ```bash
+  python compiler.py tests/05_if_else.starr --debug
+  ```
+- **Save Python Output to a file:**
+  ```bash
+  python compiler.py tests/02_string_slicing.starr -o my_output.py
+  ```
+- **Interactive REPL (Type and test code line-by-line):**
+  ```bash
+  python compiler.py --interactive
+  ```
 
-The interface provides:
-- Code editor with syntax input
-- Tabbed output for each compilation phase
-- Sample programs via dropdown menu
-- Real-time compilation and execution
+### Graphical Interface (GUI)
 
-### Command Line Interface
-
-Run the command-line version:
+You can also use the graphical version:
 
 ```bash
 python main.py
 ```
 
-Select from predefined test cases or modify the code directly in the script.
-
-### Programmatic Usage
-
-```python
-from phases.lexical import LexicalAnalysis
-from phases.syntax import SyntaxAnalysis
-from phases.semantic import SemanticAnalysis
-from phases.intermediate import IntermediateCode
-from phases.optimizer import Optimizer
-from phases.codegen import CodeGenerator
-from phases.interpreter import Interpreter
-
-# Define token specifications
-tokens = [...]
-
-# Compile and execute
-code = 'array arr = {"A", "B", "C"}; cout << arr[0:1];'
-
-lex = LexicalAnalysis(tokens)
-syn = SyntaxAnalysis(lex.lexer(code))
-syntax_tree = syn.parse_program()
-
-sem = SemanticAnalysis()
-sem.analyze(syntax_tree)
-
-ic = IntermediateCode()
-ic.generate(syntax_tree)
-
-optimizer = Optimizer(ic.get_code())
-optimized = optimizer.optimize()
-
-interpreter = Interpreter(optimized)
-interpreter.execute()
-```
-
-## Language Specification
-
-### Data Types
-
-- `string`: Character sequences enclosed in double quotes
-- `array`: Ordered collections of strings
-
-### Operators
-
-- `=`: Assignment
-- `<<`: Output operator (used with cout)
-- `[start:end]`: Slice operator (inclusive range)
-
-### Keywords
-
-- `string`, `array`: Type declarations
-- `for`, `in`: Loop constructs
-- `cout`: Output statement
-
-### Grammar
-
-```
-program        → statement*
-statement      → declaration | assignment | print | for_loop
-declaration    → type IDENTIFIER '=' expression ';'
-assignment     → IDENTIFIER '=' expression ';'
-print          → 'cout' '<<' printable ';'
-printable      → IDENTIFIER | STRING_LITERAL | slice
-slice          → IDENTIFIER '[' NUMBER ':' NUMBER ']'
-for_loop       → 'for' '(' IDENTIFIER 'in' IDENTIFIER ')' '{' statement* '}'
-expression     → STRING_LITERAL | IDENTIFIER | array_literal
-array_literal  → '{' expression (',' expression)* '}'
-```
-
-## Optimization Techniques
-
-The optimizer implements several standard compiler optimizations:
-
-**Dead Code Elimination**: Removes variable declarations and assignments that are never used in the program.
-
-**Copy Propagation**: Replaces variables that are simple copies of other variables with the original variable reference.
-
-**Redundant Label Removal**: Eliminates labels that are never targeted by jump instructions.
-
-**Unreachable Code Elimination**: Removes code that can never be executed due to control flow.
+This opens an app with a code editor and tabs to let you easily visualize the output of each compiler phase.
 
 ## Testing
 
-The project includes several test cases covering different language features:
+The project includes an automated test suite with 7 test cases covering different language features and optimizations.
 
-1. Basic array slicing
-2. String slicing
-3. Foreach loops
-4. Complex programs with optimization opportunities
-5. Dead code elimination scenarios
-
-Run tests using either the GUI or command-line interface.
-
-## Utility Scripts
-
-### Comment Cleaner
-
-Remove comments from all Python files in the project:
-
+To run all tests at once:
 ```bash
-python clear_comments.py
+python tests/run_all.py
 ```
 
-Creates automatic backups before modifying files. Preserves docstrings and string literals.
+## Error Handling
 
-## Technical Details
-
-### Intermediate Representation
-
-The compiler generates three-address code with the following instruction formats:
-
-```
-type name = value          # Declaration
-name = value               # Assignment
-print expression           # Output
-tN = iterator(iterable)    # Iterator creation
-if condition goto label    # Conditional jump
-goto label                 # Unconditional jump
-label:                     # Jump target
-```
-
-### Type System
-
-The type system is simple but strict:
-- Variables must be declared before use
-- Type mismatches in assignments are errors
-- Arrays can only contain strings
-- Slicing is restricted to print statements
-
-### Error Handling
-
-The compiler provides meaningful error messages for:
+The compiler provides clear, helpful error messages that point exactly to the **line and column** where the mistake happened. It catches:
+- Syntax errors (e.g., missing semicolons)
 - Undeclared variables
 - Type mismatches
-- Invalid slice operations
-- Syntax errors
 
 ## Limitations
 
-- Only string and array types are supported
-- No arithmetic operations
-- No function definitions
-- Limited control flow (only foreach loops)
-- Arrays are restricted to string elements
-- No nested data structures
-
-## Future Enhancements
-
-Potential improvements for the language and compiler:
-
-- Add numeric types and arithmetic operations
-- Implement while loops and conditional statements
-- Support function definitions and calls
-- Add more optimization passes
-- Implement register allocation
-- Generate assembly or bytecode instead of Python
-- Add standard library functions
-- Support nested arrays and complex data structures
-
-## Contributing
-
-Contributions are welcome. Please follow these guidelines:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes with clear commit messages
-4. Add tests for new features
-5. Ensure all phases work correctly
-6. Submit a pull request
+- Arrays can currently only contain strings.
+- Custom user-defined functions are not yet supported (only built-ins).
+- Slicing is limited to arrays and strings.
 
 ## License
 
-This project is available under the MIT License. See LICENSE file for details.
-
-## Authors
-
-Developed as an educational compiler project demonstrating the complete compilation pipeline.
-
-## Acknowledgments
-
-This compiler implements standard techniques from compiler design literature, including concepts from the Dragon Book and other compiler construction resources.
+This project is available under the MIT License.
